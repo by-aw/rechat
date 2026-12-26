@@ -10,7 +10,7 @@ import { lines } from "@/wrapped/type";
 import { Wrapped } from "@/wrapped/wrapped";
 
 // BB Manual Mono Pro, the mono of the Wrapped frames. It's a paid font and browsers download it, so it needs a web
-// licence before the site goes online. The files are in web/fonts, which git ignores.
+// licence before the site goes online. The files are in web/fonts.
 
 // The Text cut: Semi Medium for nearly everything, Medium for "+90".
 const manual = localFont({

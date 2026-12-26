@@ -9,9 +9,6 @@ optout.txt
 __pycache__/
 .DS_Store
 
-# Paid fonts: never commit (web/.gitignore has this too)
-web/fonts/
-
 # Made by scripts/sound/render.py, for listening to
 sound/previews/
 

@@ -65,9 +65,9 @@ The Figma file is in Display P3, so screens that can show it get stronger colors
 
 Google Sans Flex only has its weight and roundness loaded. Width and slant would make it a much bigger download.
 
-**Chalet is a paid font without a web licence yet.** It's turned into shapes on the server, so browsers never get the font file. Never put it in `public/`, in git or in `@font-face`. `web/fonts/` is ignored by git for this reason.
+**Chalet is a paid font without a web licence yet.** It's turned into shapes on the server, so browsers never get the font file. Never put it in `public/` or in `@font-face`. Its file is in `web/fonts/`, in the private repository only (Mason, Dec 26).
 
-**BB Manual Mono Pro is a paid font too, and browsers do download it.** It sets text that changes in the browser (a note as it's typed, the timer, the poll's numbers), so it can't be drawn as shapes on the server the way Chalet is. Its files are in `web/fonts/` and never in `public/` or git, but the build serves them to every visitor, so it needs a web licence before the site goes online.
+**BB Manual Mono Pro is a paid font too, and browsers do download it.** It sets text that changes in the browser (a note as it's typed, the timer, the poll's numbers), so it can't be drawn as shapes on the server the way Chalet is. Its files are in `web/fonts/` too, and never in `public/`, but the build serves them to every visitor, so it needs a web licence before the site goes online.
 
 ## Headlines
 

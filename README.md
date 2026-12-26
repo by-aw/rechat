@@ -2,7 +2,7 @@
 
 A website where members of the atelier Discord server get their own year in review.
 
-**Keep this repository private.** The docs quote members' messages, and the site has their names and pictures in it.
+**Keep this repository private.** The docs quote members' messages, the site has their names and pictures in it, and `web/fonts/` has paid fonts.
 
 ## Run it
 
@@ -14,10 +14,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:3000>. You don't need the Discord data, the bot's token or the paid fonts:
-
-- **Data:** without `data/`, the music and "you" screens show a made-up member, and a few pages under `/mocks` are empty or partly empty.
-- **Fonts:** without the real ones, free fonts take their place, so lettering looks different and some of it won't line up. See [Fonts](CONTRIBUTING.md#fonts).
+Then open <http://localhost:3000>. You don't need the Discord data or the bot's token. Without `data/`, the music and "you" screens show a made-up member, and a few pages under `/mocks` are empty or partly empty.
 
 ## Pages
 

@@ -186,7 +186,7 @@ Made Dec 25, while Mason was away. **Nobody has listened to any of it yet**: Cla
 - [x] **Build the 30 "wrapped" frames 1:1, with stop-motion animation between the frames that are a sequence** (Dec 23): `/`, in `web/src/wrapped`. Seven screens: cover (01), cursors (02 to 05), clockboard (06 to 08), phone concepts and poll (09 to 19), trivia (20 to 28), notes (29), ending (30). Swipe, scroll, arrow keys or "Swipe ↓" move on, and number keys 1 to 7 jump to a screen. Each screen was compared with its PNG in the app's browser at 546 x 1099, and the first three were looked at on a 375 x 812 phone. `DESIGN.md` has how it's built
   - Swiping or scrolling back works from inside the lists on notes and the ending too, once they're at the top (Dec 24). A push that scrolls up to the top stops there, and the next one goes back
   - The page itself doesn't bounce or pull to refresh on `/` (Dec 24): `overscroll-behavior-y: none` on `html`, in `wrapped.module.css`. Other pages scroll as usual
-  - Text is in BB Manual Mono Pro, the font of the frames (Dec 23): the Text cut at Semi Medium, Medium for "+90", and the Original cut at Medium for notes, "-user" and captions. The files are in `web/fonts`, which git ignores. Text positions were measured against the PNGs again with the real font
+  - Text is in BB Manual Mono Pro, the font of the frames (Dec 23): the Text cut at Semi Medium, Medium for "+90", and the Original cut at Medium for notes, "-user" and captions. The files are in `web/fonts`. Text positions were measured against the PNGs again with the real font
   - Answers in the poll and on clockboard are all centered in their boxes. In the frames, five of them sit about 7 units lower than the rest
   - The question on clockboard, its answers and the room behind it are centered on the screen. In the frame, the cards sit 25 units to the left and the room 6 (Dec 24)
   - "that’s a lot of cursors." is centered and stays put. Frames 04 and 05 have it in two slightly different places (Dec 24)
@@ -283,7 +283,7 @@ Made Dec 25, while Mason was away. **Nobody has listened to any of it yet**: Cla
 ## Housekeeping
 
 - [x] Take everyone who isn't in `data/nib_optin.txt` out of the files that go to GitHub (Dec 26): names and quotes in `LORE.md`. aidak (trivia and clockboard) and elsie (the poll) stay on the site, as Mason wants them there
-- [x] Get the project ready for GitHub and a second person (Dec 26): `README.md`, `CONTRIBUTING.md`, and free fonts that fill in for the paid ones (`web/scripts/fonts.mjs`), so the site runs from a fresh copy without `data/`, `.env` or `web/fonts`
+- [x] Get the project ready for GitHub and a second person (Dec 26): `README.md`, `CONTRIBUTING.md`, and free fonts that fill in for the paid ones (`web/scripts/fonts.mjs`), so the site runs from a fresh copy without `data/` or `.env`. The paid fonts are in the repository since later that day (Mason), so it can never be made public with its history
 - [x] Put it on GitHub as a **private** repository, `by-aw/rechat` (Dec 26). Keep it private: `LORE.md` quotes members, and names and avatars are in `web/`
 - [ ] Invite the second person to `by-aw/rechat`
 - [ ] Back up `data/` somewhere private

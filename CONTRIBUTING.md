@@ -35,22 +35,16 @@ If you use Claude Code, it reads [CLAUDE.md](CLAUDE.md), which points to all of 
 
 - **Anything from `data/`**, or messages, IDs and numbers copied out of it. Use made-up members in sample data, like the ones in `web/src/mocks/you/sample.ts`.
 - **`.env`**, or any token or key.
-- **The paid fonts** in `web/fonts/`. Don't put them in `web/public/` either.
 
-Git ignores all three, so don't use `git add -f`. Everything in `web/public/` can be seen by anyone once the site is online.
+Git ignores both, so don't use `git add -f`. Everything in `web/public/` can be seen by anyone once the site is online.
 
 If a token does get pushed, tell Mason right away so it can be replaced. Deleting it in a later commit isn't enough.
 
 ## Fonts
 
-Chalet and BB Manual Mono Pro are paid. If you have your own licence, put the files in `web/fonts/` with these names, replacing the stand-ins:
+Chalet and BB Manual Mono Pro are paid fonts. Their files are in `web/fonts/`, so the site works without installing them. Use them for this project only: don't pass them on, and don't put them in `web/public/`, where anyone could download them.
 
-- `Chalet-LondonSixty.otf`
-- `BBManualMonoProTX-SemiMedium.otf`
-- `BBManualMonoProTX-Medium.otf`
-- `BBManualMonoProOR-Medium.otf`
-
-Otherwise `npm run dev` and `npm run build` put a free font under each missing name. Don't judge or adjust the position of lettering with those: ask someone with the real fonts to check it.
+If one is missing, `npm run dev` and `npm run build` put a free font under its name and say so. Don't judge or adjust the position of lettering with those.
 
 ## Data scripts
 

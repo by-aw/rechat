@@ -1,0 +1,78 @@
+/* The clocks of clock-flood.tsx. Stop motion, like the rest of Wrapped: about 8 poses a second. */
+
+/*
+ * Comes up from under the screen to its place, a little too far, and settles. Later it shrinks away. `--top` is where its
+ * top edge ends up, `--turn` how it's tilted, `--in` and `--out` when it comes and goes.
+ */
+.clock {
+  --down: calc((2197 + var(--pad-y) - var(--top)) * 1px);
+  pointer-events: none;
+  animation:
+    up 620ms step-end var(--in) both,
+    away 240ms step-end var(--out) forwards;
+}
+
+@keyframes up {
+  0% {
+    visibility: hidden;
+    transform: translateY(var(--down));
+  }
+  1% {
+    visibility: visible;
+    transform: translateY(calc(var(--down) * 0.7)) rotate(calc(var(--turn) - 22deg));
+  }
+  21% {
+    transform: translateY(calc(var(--down) * 0.36)) rotate(calc(var(--turn) - 13deg));
+  }
+  41% {
+    transform: translateY(calc(var(--down) * 0.1)) rotate(calc(var(--turn) - 5deg));
+  }
+  61% {
+    transform: translateY(-34px) rotate(calc(var(--turn) + 5deg));
+  }
+  81%,
+  100% {
+    visibility: visible;
+    transform: rotate(var(--turn));
+  }
+}
+
+@keyframes away {
+  0% {
+    transform: rotate(calc(var(--turn) + 6deg)) scale(1.08);
+  }
+  33% {
+    transform: rotate(calc(var(--turn) - 10deg)) scale(0.72);
+  }
+  66% {
+    transform: rotate(calc(var(--turn) - 24deg)) scale(0.34);
+  }
+  90%,
+  100% {
+    visibility: hidden;
+    transform: scale(0);
+  }
+}
+
+/* Gone at once, with the clock on top of it. */
+.letter {
+  animation: gone 20ms step-end calc(var(--out) + 80ms) forwards;
+}
+
+@keyframes gone {
+  0%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+/* A screen full of clocks is a lot of motion, so without it the question just follows the welcome. */
+@media (prefers-reduced-motion: reduce) {
+  .clock {
+    display: none;
+  }
+
+  .letter {
+    animation: none;
+  }
+}

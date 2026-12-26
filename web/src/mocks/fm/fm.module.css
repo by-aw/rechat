@@ -1,0 +1,190 @@
+/* What the music screens need besides wrapped.module.css. Lengths are in the frames' units, as in there. */
+
+.still {
+  position: absolute;
+  inset: 0;
+}
+
+/* Every animation jumps to its end: things that pop in or drop are in place, and things that fall are gone. */
+@media (prefers-reduced-motion: reduce) {
+  .still * {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
+
+/* A name in letters Chalet doesn't have. */
+.plain {
+  margin: 0;
+  font-family: var(--font-sans), sans-serif;
+  text-align: center;
+  white-space: pre;
+}
+
+.cover {
+  overflow: hidden;
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Figma's empty image fill, behind every cover. */
+.empty {
+  background: repeating-conic-gradient(var(--color-silver) 0 25%, var(--color-white) 0 50%) 0 0 / 25% 25%;
+}
+
+.strip,
+.below {
+  font-family: var(--font-manual), ui-monospace, monospace;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+
+.strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 10px 14px 12px;
+  background: var(--color-black);
+  font-size: 35px;
+  line-height: 42px;
+}
+
+.strip p,
+.clip {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.strip p + p,
+.below p + p {
+  opacity: 0.7;
+}
+
+.below {
+  padding: 20px 26px 26px;
+  font-size: 47px;
+  line-height: 54px;
+}
+
+.below p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.below p + p {
+  -webkit-line-clamp: 1;
+}
+
+/* Knocked up by the big one landing. `translate`, as `transform` is how they're turned. */
+.hop {
+  animation: hop 420ms step-end;
+}
+
+@keyframes hop {
+  0% {
+    translate: 0 calc(-26px - var(--i) * 12px);
+  }
+  30% {
+    translate: 0 calc(-44px - var(--i) * 16px);
+  }
+  60% {
+    translate: 0 10px;
+  }
+  85%,
+  100% {
+    translate: none;
+  }
+}
+
+/* A cursor whose name tag has to stay in its place, however long the name. `tag` in fm-parts.tsx breaks the name into
+   two lines. One line is as tall as on any other cursor, and two are a little closer together. */
+.short span {
+  box-sizing: border-box;
+  max-width: 206px;
+  padding-block: 6.78px;
+  overflow: hidden;
+  line-height: 44px;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+/* A cursor that stands on something: its place is where the bottom of the name tag goes, so a second line lifts it. */
+.stands > div {
+  top: auto;
+  bottom: 0;
+}
+
+.stands > div > div {
+  width: max-content;
+  padding: 89.53px 0 0 89.53px;
+}
+
+.stands svg {
+  top: 0;
+  left: 0;
+}
+
+.stands span {
+  position: relative;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+.crown {
+  display: block;
+  overflow: visible;
+}
+
+.letter {
+  display: inline-block;
+  white-space: pre;
+}
+
+.hints {
+  position: absolute;
+  top: 676px;
+  left: 66px;
+  width: 960px;
+  font-size: 47px;
+  text-align: center;
+}
+
+.hints p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 14px;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* With two lines each for the first two, there's only room for one more above the answers. */
+.hints p:nth-child(3) {
+  -webkit-line-clamp: 1;
+}
+
+/* Big lettering over covers, with the shadow it has in Figma. */
+.lifted {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 4px 12px var(--color-black));
+  /* The letters can still be tapped, and so can the covers behind. */
+  pointer-events: none;
+}

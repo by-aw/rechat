@@ -1,0 +1,341 @@
+/*
+ * A video editor, cut down for a phone: the viewer as one big card, and under it a timeline of chunky clips that
+ * slides under a playhead in the middle. From Mason's sketch. Those are in the palette, so their colors are set where
+ * they're used. Dialogs are the exception: see below.
+ */
+
+/* Film grain over a card, a lane or a clip. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* A selected layer in the viewer: a thin box, a handle on every corner and side, and its anchor point. */
+.bounds {
+  position: relative;
+  display: block;
+  padding: 0.5em 0.6em;
+  outline: 1px solid var(--label);
+}
+
+.handle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  background: var(--label);
+}
+
+.anchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  border: 1px solid var(--label);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--label), var(--label)) 50% 50% / 17px 1px no-repeat,
+    linear-gradient(var(--label), var(--label)) 50% 50% / 1px 17px no-repeat;
+}
+
+/* Two curves, drawn from left to right. */
+.graph path {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawn {
+  animation: draw 1800ms cubic-bezier(0.3, 0, 0.2, 1) 300ms both;
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(-6px 100% -6px 0);
+  }
+  to {
+    clip-path: inset(-6px -6px -6px 0);
+  }
+}
+
+/* The clip to press on the sign-in screen. */
+.pulse {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    background: var(--color-silver);
+  }
+}
+
+/*
+ * A dialog: a real window, in the style of After Effects and Premiere Pro, from the screenshots in Adobe's help pages.
+ * It's the one part that isn't in the palette. Its greys and its blue are here and nowhere else.
+ */
+.scrim {
+  --ink: #d4d4d4;
+  --dim: #8b8b8b;
+  --blue: #3d94f0;
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  background: rgb(0 0 0 / 0.66);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  cursor: default;
+}
+
+.fade {
+  animation: fade 200ms ease-out both;
+}
+
+@keyframes fade {
+  from {
+    background: transparent;
+  }
+}
+
+.dialog {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  border-radius: 8px;
+  background: #2b2b2b;
+  box-shadow:
+    0 0 0 1px #4a4a4a,
+    0 0 0 2px #000,
+    0 22px 48px rgb(0 0 0 / 0.7);
+}
+
+.rise {
+  animation: rise 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.dialogTitle {
+  display: flex;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid #1c1c1c;
+  color: #c4c4c4;
+  font-size: 12px;
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px 16px;
+}
+
+.strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.dim {
+  color: var(--dim);
+}
+
+.hot {
+  color: var(--blue);
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Buttons are pills: outlined, or filled blue for the one that goes on. */
+.pill {
+  position: relative;
+  display: inline-flex;
+  height: 28px;
+  min-width: 72px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px #c9c9c9;
+  color: #e6e6e6;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* Easier to hit with a finger than 28px. */
+.pill::after {
+  content: "";
+  position: absolute;
+  inset: -9px -3px;
+}
+
+.pill:active:not(:disabled) {
+  background: #3a3a3a;
+}
+
+.pill.primary {
+  background: #1b74e4;
+  box-shadow: none;
+  color: #fff;
+}
+
+.pill.primary:active {
+  background: #0f5fc2;
+}
+
+.pill:disabled {
+  background: #3a3a3a;
+  box-shadow: none;
+  color: #6f6f6f;
+}
+
+.pill:focus-visible,
+.pick:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* A list, as in the Project panel: column heads, then a row for each file. */
+.listHead {
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  background: #252525;
+  color: #a8a8a8;
+  font-size: 11px;
+}
+
+.pick {
+  display: flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-bottom: 1px solid #161616;
+  background: #232323;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.pick.on {
+  background: #3b4250;
+  color: #fff;
+}
+
+.pick.faded {
+  color: #6b6b6b;
+}
+
+.pick.faded .swatch {
+  opacity: 0.4;
+}
+
+.swatch {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  background: var(--label);
+}
+
+.status {
+  padding: 7px 16px;
+  color: #a8a8a8;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* A text field and a pop-up menu: dark wells. */
+.field,
+.select {
+  display: flex;
+  height: 24px;
+  min-width: 0;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 3px;
+  background: #141414;
+  box-shadow: inset 0 0 0 1px #3a3a3a;
+  white-space: nowrap;
+}
+
+.select::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  margin: -3px 0 0 auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+
+.selected {
+  background: #2f64a8;
+  color: #fff;
+}
+
+/* Still, with everything where it ends up. */
+@media (prefers-reduced-motion: reduce) {
+  .drawn,
+  .pulse,
+  .fade,
+  .rise {
+    animation: none;
+  }
+}
+
+/* The splash screen: a dark card with the artwork in it. In Adobe's greys, like the dialogs. */
+.splash {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 12px;
+  border-radius: 14px;
+  background: #1c1c1c;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.28);
+  color: #8b8b8b;
+}
+
+.artwork {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1 1 46cqh;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+}

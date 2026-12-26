@@ -1,0 +1,61 @@
+/* What the screens about a member and the others need besides wrapped.module.css. In the frames' units, as in there. */
+
+.face {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  font-family: var(--font-manual), ui-monospace, monospace;
+  font-weight: 500;
+}
+
+.face > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The lower half of the pings, out to the edges of the screen. The mask opens from the bottom, so the pink looks like it
+   slides up while everything on it stays still. */
+.half {
+  position: absolute;
+  top: 1060px;
+  right: calc(var(--pad-x) * -1px);
+  bottom: calc(var(--pad-y) * -1px);
+  left: calc(var(--pad-x) * -1px);
+  animation: uncover 900ms var(--smooth) both;
+}
+
+.waiting {
+  clip-path: inset(100% 0 0);
+  animation: none;
+}
+
+@keyframes uncover {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Nothing in it comes in by itself. */
+.half * {
+  animation: none !important;
+}
+
+/* Back to the frame's own corner, so what's in it is placed as anywhere else. */
+.placed {
+  position: absolute;
+  top: -1060px;
+  left: calc(var(--pad-x) * 1px);
+  width: 1092px;
+}
+
+/* Someone to pick. Undoes the size of the answers it's based on. */
+.pick {
+  width: 412px;
+  height: 480px;
+}

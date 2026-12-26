@@ -1,0 +1,21 @@
+# Private Discord messages and secrets: never commit or deploy
+data/
+*.jsonl
+optout.txt
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.DS_Store
+
+# Paid fonts: never commit (web/.gitignore has this too)
+web/fonts/
+
+# Made by scripts/sound/render.py, for listening to
+sound/previews/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+*.profraw

@@ -1,0 +1,74 @@
+/*
+ * Everything is drawn in its finished state, and these only say where it comes from. So without
+ * them, on the canvas or with reduced motion, you see the reaction already given.
+ * It's there from the start, and gets pressed at 700ms.
+ */
+.button {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --press: 700ms;
+  animation: press 280ms var(--ease-in-out) var(--press);
+}
+
+.given {
+  animation: fade 150ms ease calc(var(--press) + 120ms) backwards;
+}
+
+.before {
+  animation: leave 300ms var(--ease-out) calc(var(--press) + 120ms) backwards;
+}
+
+.after {
+  animation: enter 300ms var(--ease-out) calc(var(--press) + 120ms) backwards;
+}
+
+.clock {
+  animation: ring 600ms linear calc(var(--press) + 120ms);
+}
+
+@keyframes press {
+  45% {
+    transform: scale(0.94);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes leave {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+
+@keyframes ring {
+  15%,
+  55% {
+    transform: rotate(-11deg);
+  }
+  35%,
+  75% {
+    transform: rotate(11deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .given,
+  .before,
+  .after,
+  .clock {
+    animation: none;
+  }
+}

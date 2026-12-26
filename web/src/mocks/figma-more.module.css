@@ -1,0 +1,114 @@
+/* How things come in on the other Figma screens. The same moves as figma.module.css, kept apart while that one's changing. */
+
+/* Comes from (--fx, --fy) away, and waits there until its turn. */
+.arrive {
+  animation: arrive var(--move, 900ms) cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay);
+}
+
+.pop {
+  transform-origin: top left;
+  animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--delay);
+}
+
+.late {
+  animation: late 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay);
+}
+
+/* Not there, then there, like a selection after a click. */
+.appear {
+  animation: appear 1ms steps(1, end) both;
+  animation-delay: var(--delay);
+}
+
+/* A typed character: no room for it until it's typed. */
+.type {
+  animation: type 1ms linear both;
+  animation-delay: var(--delay);
+}
+
+.caret {
+  animation: caret 1s steps(1, end) infinite;
+}
+
+/* Two cursors that go everywhere together. */
+.together {
+  animation: together 14s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes arrive {
+  from {
+    translate: var(--fx) var(--fy);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Both ends are lengths: Chrome leaves it at 0 when the end is "none". */
+@keyframes type {
+  0%,
+  99% {
+    max-width: 0;
+  }
+  100% {
+    max-width: 100cqw;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes together {
+  0%,
+  10%,
+  100% {
+    translate: 0 0;
+  }
+  25%,
+  35% {
+    translate: -44cqw 9cqh;
+  }
+  50%,
+  60% {
+    translate: -30cqw -22cqh;
+  }
+  75%,
+  85% {
+    translate: -4cqw -30cqh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive,
+  .pop,
+  .late,
+  .appear,
+  .type,
+  .caret,
+  .together {
+    animation: none;
+  }
+}

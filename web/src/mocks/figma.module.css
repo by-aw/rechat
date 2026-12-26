@@ -1,0 +1,119 @@
+/* How things come in and move on the Figma screens. figma-parts.tsx and figma.tsx set the variables. */
+
+/* Comes from somewhere else: (--fx, --fy) away from where it ends up. It waits there until its turn. */
+.arrive {
+  animation: arrive var(--move, 900ms) cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay);
+}
+
+/* The same, at the pace of something being dragged. */
+.drag {
+  animation: arrive var(--move, 1000ms) cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: var(--delay);
+}
+
+.wander {
+  animation: wander var(--time) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-delay: var(--delay);
+}
+
+.pop {
+  animation: pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--delay);
+}
+
+.late {
+  animation: late 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay);
+}
+
+/* Not there, then there, like a selection after a click. */
+.appear {
+  animation: appear 20ms linear both;
+  animation-delay: var(--delay);
+}
+
+/* A typed character: no room for it until it's typed. */
+.type {
+  animation: type 20ms linear both;
+  animation-delay: var(--delay);
+}
+
+.caret {
+  animation: caret 1s steps(1, end) infinite;
+}
+
+@keyframes arrive {
+  from {
+    translate: var(--fx) var(--fy);
+  }
+}
+
+/* Cursors go somewhere, stop, and go somewhere else. */
+@keyframes wander {
+  0%,
+  12%,
+  100% {
+    translate: 0 0;
+  }
+  30%,
+  46% {
+    translate: var(--ax) var(--ay);
+  }
+  62%,
+  80% {
+    translate: var(--bx) var(--by);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes type {
+  from {
+    max-width: 0;
+  }
+  to {
+    max-width: 40cqw;
+  }
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Still, everything is where it ends up. */
+@media (prefers-reduced-motion: reduce) {
+  .arrive,
+  .drag,
+  .wander,
+  .pop,
+  .late,
+  .appear,
+  .type,
+  .caret {
+    animation: none;
+  }
+}

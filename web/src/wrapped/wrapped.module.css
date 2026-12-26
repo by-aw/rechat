@@ -1,0 +1,1241 @@
+/*
+ * Wrapped, from the "wrapped" frames in the Atelier Figma file. Every length is in the frames' own units: a frame is
+ * 1092 by 2197, and stage.tsx scales the whole stage to fit the screen.
+ *
+ * Big lettering and frames glide in on one smooth curve (`arrive`), and screens glide too (`shove`).
+ * Other motion is stop motion: things jump between a few poses.
+ * So keyframes use step-end (hold each pose until the next) and moves use steps(). Only cursors shake (`boil`).
+ *
+ * A step-end animation only shows its last keyframe at the very end, and rounding can leave it a hair short of that
+ * for good. So each one that stays on its end state has that state a second time, a little before the end.
+ */
+
+/*
+ * Screens move on by themselves when you swipe or scroll, so the page mustn't bounce or pull to refresh as well.
+ * Only up and down: swiping sideways still goes back a page. Other pages scroll as usual.
+ */
+html:has(.viewport) {
+  overscroll-behavior-y: none;
+}
+
+/* Colors the frames use that aren't in the palette. The page has them too, as it takes the color of the screen (`paint`). */
+:is(html:has(.viewport), .viewport) {
+  --w-green: #3bd189;
+  --w-blue: #1d8ee6;
+  --w-hot: #ff24bd;
+  --w-ink: #141414;
+  --w-bar: #2c2c2c;
+  --w-row: #2a2a2a;
+}
+
+.viewport {
+  /* How big lettering and frames move, and what's on clockboard as it goes. */
+  --smooth: cubic-bezier(0.29, 0.01, 0.04, 1);
+
+  /*
+   * Not fixed: Safari colors its bars after whatever is fixed to the screen's edges, and for something that fills the
+   * screen it keeps the first color it saw. With nothing fixed there, it follows the page (see `paint`).
+   */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  /* No background: the page's own shows, in the color of the screen (see `paint`). */
+  touch-action: none;
+}
+
+@media (color-gamut: p3) {
+  :is(html:has(.viewport), .viewport) {
+    --w-green: color(display-p3 0.2314 0.8196 0.5373);
+    --w-blue: color(display-p3 0.1137 0.5569 0.902);
+    --w-hot: color(display-p3 1 0.1412 0.7412);
+  }
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1092px;
+  height: 2197px;
+  transform-origin: 0 0;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* Past the frame to the edges of the screen, which can be taller or wider than a frame. */
+.bleed {
+  position: absolute;
+  inset: calc(var(--pad-y) * -1px) calc(var(--pad-x) * -1px);
+}
+
+/* The outline of a room (room.tsx). Cut off at the edges of the screen, as its far wall can be past them. */
+.room {
+  position: absolute;
+  inset: calc(var(--pad-y) * -1px) calc(var(--pad-x) * -1px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.room > svg {
+  position: absolute;
+  top: calc(var(--pad-y) * 1px);
+  left: calc(var(--pad-x) * 1px);
+  overflow: visible;
+}
+
+.abs {
+  position: absolute;
+}
+
+/* Stays at the top or bottom edge of the screen. */
+.top {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--pad-y) * -1px));
+  pointer-events: none;
+}
+
+.bottom {
+  position: absolute;
+  inset: 0;
+  transform: translateY(calc(var(--pad-y) * 1px));
+  pointer-events: none;
+}
+
+.bottom > *,
+.top > * {
+  pointer-events: auto;
+}
+
+/*
+ * One screen shoves the last one off, in a glide. The curve is Mason's reference video, a point for each of its frames.
+ * The one before it is for browsers without linear().
+ */
+.enter,
+.leave,
+.panIn,
+.panOff {
+  animation: shove 567ms cubic-bezier(0.22, 0.8, 0.36, 1) both;
+  animation-timing-function: linear(
+    0, 0.015, 0.114, 0.292, 0.466, 0.596, 0.693, 0.765, 0.822, 0.867, 0.903, 0.931, 0.955, 0.971, 0.983, 0.991, 0.996, 1
+  );
+}
+
+.enter {
+  --from: calc((2197 + var(--pad-y) * 2) * var(--dir) * 1px);
+}
+
+/* Its own keyframes, as `shove` in reverse would turn the curve around too and pull the two screens apart. */
+.leave {
+  animation-name: shove-off;
+  --from: calc((2197 + var(--pad-y) * 2) * var(--dir) * -1px);
+  pointer-events: none;
+}
+
+@keyframes shove {
+  from {
+    transform: translateY(var(--from));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes shove-off {
+  to {
+    transform: translateY(var(--from));
+  }
+}
+
+/*
+ * From one room to the one on its right, within a screen, in the same glide. They're side by side, a whole screen apart.
+ * Needs `data-slides`, which the room's perspective follows (room.tsx).
+ */
+.panIn,
+.panOff {
+  --screen: calc((1092 + var(--pad-x) * 2) * 1px);
+}
+
+.panIn {
+  animation-name: pan;
+  animation-fill-mode: backwards;
+}
+
+.panOff {
+  animation-name: pan-off;
+  pointer-events: none;
+  /* What's in it ends where the room does. */
+  clip-path: inset(calc(var(--pad-y) * -1px) calc(var(--pad-x) * -1px));
+}
+
+@keyframes pan {
+  from {
+    transform: translateX(var(--screen));
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes pan-off {
+  to {
+    transform: translateX(calc(var(--screen) * -1));
+  }
+}
+
+/* What's on clockboard goes in with its background, and fades. The background itself is the next screen's by now. */
+.dissolve {
+  z-index: 1;
+  pointer-events: none;
+  animation:
+    pull 702ms var(--smooth) forwards,
+    fade 351ms ease-out forwards;
+}
+
+/* `data-stays` is for what the next screen has in the same place. */
+.dissolve .bleed,
+.dissolve .bottom,
+.dissolve [data-stays] {
+  visibility: hidden;
+}
+
+/* Pulled in, its lines still have to reach the edges of the screen. */
+.dissolve .room {
+  overflow: visible;
+}
+
+@keyframes pull {
+  to {
+    transform: scale(0.909);
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Type */
+
+/* BB Manual Mono Pro Text, Semi Medium. Its "fi" and "fl" are joined in the frames, which tracking would turn off. */
+.mono {
+  font-family: var(--font-manual), ui-monospace, monospace;
+  font-weight: 450;
+  font-feature-settings: "liga";
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: pre;
+  margin: 0;
+}
+
+.center {
+  text-align: center;
+  translate: -50% 0;
+}
+
+.type {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.type path,
+.letters path {
+  transform-box: fill-box;
+  transform-origin: center;
+  /* So each letter can be tapped. */
+  pointer-events: auto;
+}
+
+.letters {
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Smooth */
+
+/*
+ * Big lettering and frames, coming up into place. `--i` is its turn and `--gap` the time between turns. The curve and the 347ms are from
+ * Mason's timeline in Figma, where it's also just there from the first moment instead of fading in.
+ */
+.arrive {
+  animation:
+    rise 347ms var(--smooth) both,
+    appear 20ms step-end both;
+  animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--gap, 70ms));
+}
+
+/* Lettering and the selection box around it, as one group. */
+.rise {
+  composes: arrive;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+@keyframes rise {
+  from {
+    /* Not `--from`: that's the screen's own, and everything on it inherits it while it slides. */
+    transform: translateY(calc(var(--rise, 160) * 1px));
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Stop motion */
+
+/*
+ * Not there, then there in three poses. `--i` is its turn and `--gap` the time between turns. The end has to say
+ * `opacity: 1` too: without it, WebKit (Safari) often leaves things invisible once it's done.
+ */
+.pop {
+  animation: pop 280ms step-end both;
+  animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--gap, 70ms));
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  34% {
+    transform: scale(1.13);
+  }
+  67% {
+    transform: scale(0.96);
+  }
+  90%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Just there, in one go. */
+.appear {
+  animation: appear 20ms step-end both;
+  animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--gap, 70ms));
+}
+
+@keyframes appear {
+  0% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/*
+ * Falls in from the top edge of the screen, faster and faster, and lands with a bounce. `--low` is where its bottom edge
+ * lands. It's hidden until it falls: while its screen is still coming up from below, above it is the last screen.
+ */
+.drop {
+  --up: calc((var(--low) + var(--pad-y)) * -1px);
+  animation: drop 800ms step-end both;
+  animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--gap, 110ms));
+}
+
+@keyframes drop {
+  0% {
+    visibility: hidden;
+    transform: translateY(var(--up));
+  }
+  1% {
+    visibility: visible;
+    transform: translateY(calc(var(--up) * 0.92)) rotate(-24deg);
+  }
+  13% {
+    transform: translateY(calc(var(--up) * 0.74)) rotate(-18deg);
+  }
+  26% {
+    transform: translateY(calc(var(--up) * 0.42)) rotate(-10deg);
+  }
+  39% {
+    transform: translateY(0) rotate(5deg);
+  }
+  54% {
+    transform: translateY(-46px) rotate(-4deg);
+  }
+  69% {
+    transform: translateY(-14px) rotate(2deg);
+  }
+  84%,
+  100% {
+    visibility: visible;
+    transform: none;
+  }
+}
+
+/* Falls out of the bottom. */
+.fall {
+  animation: fall 520ms steps(4, jump-end) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+@keyframes fall {
+  20% {
+    transform: translateY(-40px) rotate(-5deg);
+  }
+  100% {
+    transform: translateY(2600px) rotate(20deg);
+  }
+}
+
+/* Never quite still, like a drawing redrawn for every frame. Only for cursors. */
+.boil {
+  animation: boil 600ms step-end infinite;
+  animation-delay: calc(var(--i, 0) * -170ms);
+}
+
+@keyframes boil {
+  0% {
+    transform: none;
+  }
+  25% {
+    transform: translate(1.8px, -1.4px) rotate(0.25deg);
+  }
+  50% {
+    transform: translate(-1.4px, 1.8px) rotate(-0.2deg);
+  }
+  75% {
+    transform: translate(1.2px, 1.6px) rotate(0.15deg);
+  }
+}
+
+/* Moves and resizes in jumps when its place changes. */
+.step {
+  transition:
+    left 420ms steps(4, jump-end),
+    top 420ms steps(4, jump-end),
+    width 420ms steps(4, jump-end),
+    height 420ms steps(4, jump-end),
+    border-radius 420ms steps(4, jump-end),
+    transform 420ms steps(4, jump-end);
+}
+
+.slow {
+  transition-duration: 760ms;
+  transition-timing-function: steps(6, jump-end);
+}
+
+/*
+ * From clockboard to flat, by way of frames 09 and 10, as one move in stop motion. The yellow shape starts as
+ * clockboard's whole background and closes on the middle of the frame (`--shut`), on one curve from start to end. The
+ * others grow out of its middle meanwhile (`--grown`), always as a share of its height, so they turn around with it
+ * instead of waiting. `--whole` is 1 for the yellow one, which is there at full size from the start.
+ *
+ * Every pose is held for 120ms: 11 for `shut`, 5 for `grow`. The delay is one pose too, so all three shapes jump at the
+ * same moments. The poses are points on a curve that eases in and out.
+ */
+@property --shut {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --grown {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.collapse {
+  --wide: calc((1092 + var(--pad-x) * 2) * var(--whole));
+  --width: calc((var(--wide) + (var(--w) - var(--wide)) * var(--grown)) * 1px);
+  --height: calc(
+    (2197 + var(--pad-y) * 2) * (1 - var(--shut)) * max(0, var(--share) + var(--lean) * var(--shut)) *
+      max(var(--whole), var(--grown)) * 1px
+  );
+  top: calc(1098.5px - var(--height) / 2);
+  left: calc(546px - var(--width) / 2);
+  width: var(--width);
+  height: var(--height);
+  border-radius: calc(var(--r) * var(--grown) * 1px);
+  animation:
+    shut 1320ms step-end both,
+    grow 600ms step-end calc(var(--i) * 120ms) both;
+}
+
+@keyframes shut {
+  0% {
+    --shut: 0;
+  }
+  9.09% {
+    --shut: 0.019;
+  }
+  18.18% {
+    --shut: 0.084;
+  }
+  27.27% {
+    --shut: 0.206;
+  }
+  36.36% {
+    --shut: 0.375;
+  }
+  45.45% {
+    --shut: 0.558;
+  }
+  54.55% {
+    --shut: 0.715;
+  }
+  63.64% {
+    --shut: 0.833;
+  }
+  72.73% {
+    --shut: 0.914;
+  }
+  81.82% {
+    --shut: 0.965;
+  }
+  90.91% {
+    --shut: 0.992;
+  }
+  100% {
+    --shut: 1;
+  }
+}
+
+@keyframes grow {
+  0% {
+    --grown: 0;
+  }
+  20% {
+    --grown: 0.185;
+  }
+  40% {
+    --grown: 0.594;
+  }
+  60% {
+    --grown: 0.852;
+  }
+  80% {
+    --grown: 0.969;
+  }
+  100% {
+    --grown: 1;
+  }
+}
+
+/*
+ * A phone concept, from under the screen through its places in frames 15, 16 and 17 and out of the top. 23 poses, each
+ * held for 120ms, so it goes through the frames' places without stopping at any of them.
+ */
+.climb {
+  animation: climb 2760ms both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+@keyframes climb {
+  0% {
+    left: calc(var(--x1) * 1px);
+    top: calc((var(--y1) + 1100) * 1px);
+    z-index: var(--z1);
+    animation-timing-function: steps(6, jump-end);
+  }
+  26.087% {
+    left: calc(var(--x1) * 1px);
+    top: calc(var(--y1) * 1px);
+    z-index: var(--z1);
+    animation-timing-function: steps(4, jump-end);
+  }
+  43.478% {
+    left: calc(var(--x2) * 1px);
+    top: calc(var(--y2) * 1px);
+    z-index: var(--z2);
+    animation-timing-function: steps(5, jump-end);
+  }
+  65.217% {
+    left: calc(var(--x3) * 1px);
+    top: calc(var(--y3) * 1px);
+    z-index: var(--z3);
+    animation-timing-function: steps(8, jump-end);
+  }
+  100% {
+    left: calc(var(--x3) * 1px);
+    top: calc((var(--y3) - 2600) * 1px);
+    z-index: var(--z3);
+  }
+}
+
+/* Tries a few colors before settling on its own. */
+.flickPink {
+  animation: flick-pink 760ms step-end both;
+}
+
+@keyframes flick-pink {
+  0% {
+    fill: var(--color-white);
+  }
+  14% {
+    fill: var(--color-sky);
+  }
+  28% {
+    fill: var(--color-white);
+  }
+  42% {
+    fill: var(--color-yellow);
+  }
+  56% {
+    fill: var(--color-atelier);
+  }
+  70% {
+    fill: var(--color-white);
+  }
+  84%,
+  100% {
+    fill: var(--color-atelier);
+  }
+}
+
+.blink {
+  animation: blink 1.1s step-end infinite;
+}
+
+@keyframes blink {
+  55% {
+    opacity: 0.25;
+  }
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+/* Parts */
+
+.swipe {
+  composes: mono;
+  position: absolute;
+  top: 1981px;
+  left: 400px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 72px;
+  cursor: pointer;
+}
+
+.nod {
+  display: inline-block;
+  animation: nod 800ms step-end infinite;
+}
+
+@keyframes nod {
+  50% {
+    transform: translateY(14px);
+  }
+}
+
+.bar {
+  position: absolute;
+  top: 2167.63px;
+  left: calc(var(--pad-x) * -1px);
+  right: calc(var(--pad-x) * -1px);
+  height: 29.37px;
+  border: 1px solid var(--color-sky);
+}
+
+.bar > i {
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  background: var(--color-sky);
+  transition: width 400ms steps(4, jump-end);
+}
+
+.card {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--w-ink);
+}
+
+/* A card's text, over the cursors that are over the card. The shadow is on all of it at once: with text-shadow, each typed
+   letter's would darken the one before it. */
+.over {
+  z-index: 1;
+  filter: drop-shadow(0 4px 6.15px var(--color-black));
+}
+
+/* Typing, as in Figma: a caret as tall as the line, and a box around the text so far. */
+.caret {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.1em;
+  vertical-align: top;
+}
+
+.caret::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3.4px;
+  background: currentColor;
+}
+
+/* Only flashes while nobody's typing. */
+.idle::before {
+  animation: caret 480ms step-end infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.bounds {
+  position: absolute;
+  inset: 0;
+  outline: 2.7px solid var(--w-blue);
+}
+
+/* Only around text that floats: a frame has its own edges, and another box inside them is too much. */
+.card .bounds {
+  display: none;
+}
+
+/* The whole text, for screen readers. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.label {
+  composes: mono;
+  position: absolute;
+  top: -35.2px;
+  left: -1px;
+  font-size: 21px;
+}
+
+.select {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.select > i {
+  position: absolute;
+  box-sizing: border-box;
+  translate: -50% -50%;
+}
+
+.select > b {
+  position: absolute;
+  height: 0;
+}
+
+.coin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 64.15px;
+  height: 64.15px;
+  border-radius: 50%;
+  background: var(--color-atelier);
+  color: var(--color-black);
+  translate: -50% -50%;
+}
+
+.coinLetter {
+  translate: 0 -3px;
+}
+
+.coin::before {
+  content: "";
+  position: absolute;
+  inset: 6.2px;
+  border: 1px solid var(--color-black);
+  border-radius: 50%;
+}
+
+/* Someone's cursor: the arrow, and a name tag or cursor chat. */
+.cursor {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.arrow {
+  position: absolute;
+  overflow: visible;
+  filter: drop-shadow(0 3.2px 4.8px rgb(0 0 0 / 0.35));
+}
+
+/* What you can see of it can be tapped. */
+.tilt :is(.arrow, .tag, .bubble) {
+  pointer-events: auto;
+}
+
+/* Tilts around the tip of the arrow. */
+.tilt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 46px 46px;
+}
+
+.tilt > div {
+  transform-origin: 46px 46px;
+}
+
+.tag {
+  position: absolute;
+  top: 89.53px;
+  left: 89.53px;
+  padding: 3.198px 12.79px;
+  border-radius: 6.395px;
+  background: var(--hue);
+  color: var(--color-white);
+  font-family: var(--font-inter), var(--font-sans), sans-serif;
+  font-size: 35.173px;
+  font-weight: 550;
+  line-height: 51.161px;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 3.2px 4.8px rgb(0 0 0 / 0.1));
+}
+
+/*
+ * `--round` is half its height, for the round end. It can't be more: when the corners on one side don't fit, CSS shrinks
+ * all four, and the bottom left one all but disappears.
+ */
+.bubble {
+  --round: calc((43.43px + var(--lines, 1) * 59.716px) / 2);
+  position: absolute;
+  top: 89.53px;
+  left: 89.53px;
+  box-sizing: border-box;
+  padding: 16.286px 38px 16.286px 27.143px;
+  border: 5.429px solid var(--edge, color-mix(in srgb, var(--hue), black 19%));
+  border-radius: 5.429px var(--round) var(--round) 51.573px;
+  background: var(--hue);
+  color: var(--ink, var(--color-white));
+  font-family: var(--font-inter), var(--font-sans), sans-serif;
+  font-size: 35.286px;
+  font-weight: 550;
+  line-height: 59.716px;
+  letter-spacing: -0.0025em;
+  white-space: nowrap;
+  box-shadow:
+    0 0 1.357px rgb(0 0 0 / 0.15),
+    0 13.572px 32.572px rgb(0 0 0 / 0.13),
+    0 2.714px 8.143px rgb(0 0 0 / 0.1);
+}
+
+.bubble img {
+  display: block;
+  max-width: none;
+  width: 36.6px;
+  height: 36.6px;
+  margin: 11.5px 0;
+}
+
+/* A cursor chat with who's saying it in small print on top. Its lines are tighter, so it's only a little taller. */
+.signed {
+  --round: 59.71px;
+  line-height: 44px;
+}
+
+.signed img {
+  margin: 3.7px 0;
+}
+
+.who {
+  display: block;
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+/* Small print is in the Original cut of the mono font, Medium: cursor notes, who wrote them, and captions. */
+.small {
+  font-family: var(--font-manual-original), ui-monospace, monospace;
+  font-size: 35.286px;
+  font-weight: 500;
+  font-feature-settings: "liga";
+  letter-spacing: -0.0025em;
+  white-space: pre;
+}
+
+.note {
+  composes: small;
+}
+
+/* The file bar. It ends at the top edge of its screen: anything above that covers the last screen while this one slides. */
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: calc(var(--pad-x) * -1px);
+  right: calc(var(--pad-x) * -1px);
+  height: 172px;
+  background: var(--w-bar);
+}
+
+.avatar {
+  position: absolute;
+  top: 38px;
+  width: 93.466px;
+  height: 93.466px;
+  border-radius: 50%;
+  background: var(--color-black);
+  box-shadow: 0 0 0 5.475px var(--w-bar);
+}
+
+.avatar > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.more {
+  composes: mono;
+  display: grid;
+  place-items: center;
+  background: var(--color-white);
+  color: var(--color-black);
+  font-size: 43px;
+  font-weight: 500;
+}
+
+.share {
+  composes: mono;
+  position: absolute;
+  top: 29px;
+  left: 871px;
+  display: grid;
+  place-items: center;
+  width: 193px;
+  height: 110.5px;
+  background: var(--w-blue);
+  color: var(--color-white);
+  font-size: 38px;
+}
+
+/* Answers */
+
+.option {
+  composes: mono;
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 855.5px;
+  height: 242px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  color: var(--color-black);
+  font-size: 58px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* A pressed button shrinks (see tap.ts). This keeps its edges under the finger, or a tap there wouldn't count. */
+.option:active::after,
+.swipe:active::after {
+  content: "";
+  position: absolute;
+  inset: -40px;
+}
+
+.option:focus-visible,
+.swipe:focus-visible,
+.slab:focus-visible {
+  outline: 6px solid var(--color-white);
+  outline-offset: -6px;
+}
+
+.tagbox {
+  composes: mono;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  height: 119.6px;
+  color: var(--color-black);
+  font-size: 72px;
+}
+
+.badge {
+  composes: mono;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  height: 106.73px;
+  color: var(--color-white);
+  font-size: 58px;
+}
+
+.slab {
+  composes: mono;
+  position: absolute;
+  top: 1970.8px;
+  left: calc(var(--pad-x) * -1px);
+  right: calc(var(--pad-x) * -1px);
+  height: calc((226.2 + var(--pad-y)) * 1px);
+  padding: 0 0 calc(var(--pad-y) * 1px);
+  border: 0;
+  background: var(--color-sky);
+  color: var(--color-white);
+  font-size: 72px;
+  cursor: pointer;
+}
+
+.slab > span {
+  display: inline-block;
+}
+
+.slab:active {
+  background: var(--color-cyan);
+}
+
+/*
+ * The bottom of the button and the top of the file bar again, pinned to the screen for Safari: it gives its bars the
+ * color of what's fixed along that edge. They have to be over 10px tall to count, and wide enough to reach both sides.
+ * The ceiling also holds the last screen's color while the next one comes up from below (`held` in wrapped.tsx).
+ */
+.floor,
+.ceiling {
+  position: fixed;
+  right: 0;
+  left: 0;
+  height: 12px;
+  pointer-events: none;
+}
+
+.floor {
+  bottom: 0;
+  background: var(--color-sky);
+}
+
+.ceiling {
+  top: 0;
+  background: var(--w-bar);
+}
+
+.viewport:has(.slab:active) .floor {
+  background: var(--color-cyan);
+}
+
+/* The cover's logo: lines first, a nib at a time, then a dot on every point. */
+.logo :global(.nib) {
+  animation: appear 20ms step-end both;
+  animation-delay: calc(200ms + var(--i) * 110ms);
+}
+
+.logo :global(.dot) {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 240ms step-end both;
+  animation-delay: calc(1150ms + var(--i) * 14ms);
+}
+
+/* Under the mouse, or being dragged (vertices.ts). */
+.logo :global(.dot[data-lit]) {
+  scale: 1.6;
+}
+
+/* The note you write */
+
+.input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* All the way across, so it's the bubble's own edge that cuts off a long note. */
+  width: 100%;
+  height: 190px;
+  padding: 0;
+  /* Not padding: a field cuts its text off inside that, and this scrolls along with the text. */
+  text-indent: 39px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-white);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 89.8px;
+  font-weight: 400;
+  /* A field cuts off what's outside its line, and the font is 113px from top to bottom. */
+  line-height: 120px;
+}
+
+.input::placeholder {
+  color: var(--color-white);
+  opacity: 1;
+}
+
+/* Scrolls under the button at the bottom. Its contents keep the frame's own positions. */
+.scroll {
+  position: absolute;
+  top: calc(var(--pad-y) * -1px);
+  left: calc(var(--pad-x) * -1px);
+  width: calc((1092 + var(--pad-x) * 2) * 1px);
+  height: calc((1970.8 + var(--pad-y)) * 1px);
+  padding: calc(var(--pad-y) * 1px) calc(var(--pad-x) * 1px) 0;
+  box-sizing: border-box;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.scrolled {
+  position: relative;
+}
+
+/* The bubble you type a note in: a cursor chat, a third bigger than everyone else's. */
+.compose {
+  position: absolute;
+  top: 346px;
+  left: 109.2px;
+  box-sizing: border-box;
+  width: 934.1px;
+  height: 219px;
+  margin: 0;
+  overflow: clip;
+  border: 7.43px solid rgb(255 255 255 / 0.2);
+  /* Half its height on the right, as in `.bubble`. */
+  border-radius: 7.43px 109.5px 109.5px 70.6px;
+  background: var(--w-ink);
+}
+
+/* A note and who left it. */
+.noted {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.noted > .bubble {
+  position: static;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Where the cursor of a note is, from the corner of its bubble. */
+.pin {
+  position: absolute;
+  top: -89.53px;
+  left: -89.53px;
+}
+
+.by {
+  composes: small;
+  margin: 23.5px 0 0;
+  line-height: 60px;
+  color: var(--color-white);
+}
+
+/* "you got 40 (coin) atelier coins" */
+.tally {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-yellow);
+  font-size: 47px;
+}
+
+.tally > b {
+  margin-left: 41px;
+  font-weight: inherit;
+}
+
+.tally > span:last-child {
+  margin-left: 45px;
+}
+
+.coin.flow {
+  position: relative;
+  flex: none;
+  margin-left: 14px;
+  translate: none;
+}
+
+/* A row of the poll's results, with a bar for its share. */
+.row {
+  position: absolute;
+  left: 117.6px;
+  width: 855.5px;
+  height: 151px;
+  background: var(--w-row);
+}
+
+.row > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--color-sky);
+}
+
+/* Keeps what's stacked inside from getting above the rest of the screen. */
+.layer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+
+/* The screen's color flickers to the new one. */
+.flash {
+  animation: flash 380ms step-end both;
+}
+
+@keyframes flash {
+  0%,
+  50% {
+    background: var(--was);
+  }
+  25%,
+  75% {
+    background: var(--to);
+  }
+}
+
+/* Still, for people who ask for less motion: things are where they end up, and nothing keeps moving. */
+@media (prefers-reduced-motion: reduce) {
+  .boil,
+  .arrive,
+  .blink {
+    animation: none;
+  }
+
+  .logo :global(.dot) {
+    animation: none;
+  }
+
+  .enter,
+  .leave,
+  .panIn,
+  .panOff,
+  .collapse,
+  .dissolve {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}

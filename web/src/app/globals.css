@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* The Atelier file is in Display P3, so screens that can show it get the fuller colors. */
+@theme static {
+  --color-atelier: #ff00cc;
+  --color-pink: #f5067d;
+  --color-cyan: #3dc3e4;
+  --color-green: #2afd3d;
+  --color-mint: #35d07e;
+  --color-yellow: #e4dc3d;
+  --color-purple: #750787;
+  --color-magenta: #ea33c6;
+  --color-sky: #74d7ee;
+  --color-navy: #051649;
+  --color-maroon: #280001;
+  --color-charcoal: #222222;
+  --color-silver: #d9d9d9;
+  --color-white: #ffffff;
+  --color-black: #000000;
+}
+
+@media (color-gamut: p3) {
+  :root {
+    --color-atelier: color(display-p3 1.0000 0.0000 0.8000);
+    --color-pink: color(display-p3 0.9627 0.0245 0.4897);
+    --color-cyan: color(display-p3 0.2405 0.7635 0.8943);
+    --color-green: color(display-p3 0.1647 0.9922 0.2392);
+    --color-mint: color(display-p3 0.2078 0.8157 0.4941);
+    --color-yellow: color(display-p3 0.8943 0.8616 0.2405);
+    --color-purple: color(display-p3 0.4588 0.0275 0.5294);
+    --color-magenta: color(display-p3 0.9176 0.2000 0.7765);
+    --color-sky: color(display-p3 0.4549 0.8431 0.9333);
+    --color-navy: color(display-p3 0.0196 0.0863 0.2863);
+    --color-maroon: color(display-p3 0.1569 0.0000 0.0039);
+  }
+}
+
+:root {
+  --background: var(--color-black);
+  --foreground: var(--color-white);
+  color-scheme: dark;
+  /* The fill of the glass nibs in "by luca", where it's at 2% opacity. */
+  --gradient-sheen: linear-gradient(
+    var(--color-sky),
+    color(display-p3 0.6157 0.8902 0.9529 / 0.64) 25%,
+    rgb(255 255 255 / 0.04) 85%
+  );
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-google-sans-flex);
+  --font-mono: var(--font-google-sans-code);
+}
+
+/*
+ * Like an app and not a page: nothing can be selected, dragged off as a picture or held for a menu, and a tap doesn't
+ * flash or wait to see if it's a double tap.
+ */
+@layer base {
+  html {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Safari can't type in a field that can't be selected. */
+  input,
+  textarea,
+  [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  /* Presses go to what the picture is in, so Android has no picture to open its menu for. */
+  img {
+    pointer-events: none;
+  }
+
+  img,
+  a {
+    -webkit-user-drag: none;
+  }
+
+  a,
+  button,
+  label,
+  input,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+/* Google Sans Flex with fully round ends. */
+@utility font-round {
+  font-variation-settings: "ROND" 100;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}

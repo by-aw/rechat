@@ -1,0 +1,790 @@
+/*
+ * Mac OS X Aqua, as it was in the Public Beta and 10.0: pinstripes, gel buttons, the Dock. Measured from screenshots
+ * of the real thing, at its real pixel sizes. Aqua's own colors live here and nowhere else, since none of them are in
+ * atelier's palette.
+ */
+
+.desk {
+  --stripes: repeating-linear-gradient(#f7f7f7 0 2px, #ececec 2px 4px);
+  --blue: #3b7fe0;
+  --ink: #000;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(165deg, #1c4a9e, #3a72c8 42%, #2c5fb6 70%, #2455ab);
+  color: var(--ink);
+  font-family: "Lucida Grande", "Lucida Sans Unicode", "Lucida Sans", Geneva, Verdana, sans-serif;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  cursor: default;
+}
+
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The menu bar: 22px, pinstriped, a little see-through, with a shadow under it. */
+.menubar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  box-sizing: content-box;
+  height: 22px;
+  padding: env(safe-area-inset-top) 14px 0;
+  background: linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%), var(--stripes);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.45),
+    0 2px 6px rgb(0 0 0 / 0.35);
+  font-size: 14px;
+  opacity: 0.96;
+}
+
+.menubar b {
+  font-weight: 700;
+}
+
+.menulogo {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  color: #2f6fd8;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.9));
+}
+
+/* Where the windows go, between the menu bar and the Dock. */
+/* No z-index here or on a window: it would trap their buttons under the player's, which cover the whole screen. */
+.stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 12px;
+}
+
+/* A window. The top corners are round and the bottom ones aren't. */
+.window {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  border-radius: 7px 7px 0 0;
+  background: var(--stripes);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.32),
+    0 14px 26px 2px rgb(0 0 0 / 0.55),
+    0 3px 6px rgb(0 0 0 / 0.3);
+}
+
+.titlebar {
+  position: relative;
+  display: flex;
+  height: 22px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid #8e8e8e;
+  border-radius: 7px 7px 0 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 45%, rgb(0 0 0 / 0.03) 55%, rgb(0 0 0 / 0.07)),
+    var(--stripes);
+  box-shadow: inset 0 1px 0 #fff;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.22);
+}
+
+.title {
+  overflow: hidden;
+  padding: 0 70px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lights {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Close, minimize and zoom: 14px drops of gel. */
+.light {
+  --base: #d6d6d6;
+  --glow: #f4f4f4;
+  --rim: rgb(60 60 60 / 0.55);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(58% 36% at 50% 14%, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.2) 80%, transparent),
+    radial-gradient(75% 60% at 50% 100%, var(--glow), transparent 75%),
+    var(--base);
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    inset 0 2px 2px rgb(0 0 0 / 0.3),
+    0 1px 0 rgb(255 255 255 / 0.85);
+}
+
+.close {
+  --base: #d9342b;
+  --glow: #ffa08f;
+  --rim: rgb(95 14 8 / 0.75);
+}
+
+.minimize {
+  --base: #e9a216;
+  --glow: #ffe98a;
+  --rim: rgb(120 70 0 / 0.75);
+}
+
+.zoom {
+  --base: #4dae2c;
+  --glow: #c2f58a;
+  --rim: rgb(22 80 8 / 0.75);
+}
+
+/* The pill on the right of a title bar that hides the toolbar. */
+.toolbarPill {
+  position: absolute;
+  top: 6px;
+  right: 9px;
+  width: 22px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(#fff, #d9d9d9 50%, #f6f6f6);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.5),
+    0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.body {
+  position: relative;
+  padding: 16px 20px 20px;
+}
+
+/* A white area for a document or a list, sunk into the window. */
+.paper {
+  position: relative;
+  background: #fff;
+}
+
+.small {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.dim {
+  color: #7f7f7f;
+}
+
+.rule {
+  height: 1px;
+  background: #9a9a9a;
+  box-shadow: 0 1px 0 #fff;
+}
+
+/* A push button: a 20px pill of clear gel. The default one is blue and breathes. */
+.button {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  height: 20px;
+  min-width: 70px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15px 1px;
+  border-radius: 10px;
+  background:
+    linear-gradient(rgb(255 255 255 / 0) 0 62%, rgb(255 255 255 / 0.9)),
+    linear-gradient(#f4f4f4, #dcdcdc 38%, #cfcfcf 50%, #e9e9e9 72%, #fdfdfd);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.52),
+    inset 0 2px 1px rgb(0 0 0 / 0.16),
+    0 1px 2px rgb(0 0 0 / 0.42),
+    0 2px 1px rgb(255 255 255 / 0.6);
+  color: #000;
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* The wet highlight across the top half. */
+.button::before {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 5px;
+  left: 5px;
+  height: 9px;
+  border-radius: 8px 8px 5px 5px / 6px 6px 4px 4px;
+  background: linear-gradient(rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.18));
+}
+
+/* Easier to hit with a finger than 20px. */
+.button::after {
+  content: "";
+  position: absolute;
+  inset: -12px -4px;
+}
+
+.button > span {
+  position: relative;
+}
+
+.button:active:not(:disabled),
+.primary {
+  background:
+    linear-gradient(rgb(255 255 255 / 0) 0 58%, rgb(214 240 255 / 0.95)),
+    linear-gradient(#7fb0ee, #3f83df 36%, #2a6fd2 50%, #62a8ee 74%, #bfe6ff);
+  box-shadow:
+    inset 0 0 0 1px rgb(8 28 96 / 0.72),
+    inset 0 2px 1px rgb(0 20 90 / 0.25),
+    0 1px 2px rgb(0 0 0 / 0.45),
+    0 2px 1px rgb(255 255 255 / 0.6);
+}
+
+.button:active:not(:disabled) {
+  filter: brightness(0.86);
+}
+
+.button:disabled {
+  color: rgb(0 0 0 / 0.38);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.pulse {
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    filter: brightness(1.22) saturate(0.82);
+  }
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* A text field: white, sunk in, darker along the top. */
+.field {
+  display: flex;
+  height: 22px;
+  min-width: 0;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 5px;
+  border: 1px solid;
+  border-color: #6f6f6f #a9a9a9 #c4c4c4;
+  background: #fff;
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.3),
+    0 1px 0 rgb(255 255 255 / 0.9);
+  white-space: nowrap;
+}
+
+.selected {
+  background: #b5d5ff;
+}
+
+/* A pop-up menu button: white gel with a blue end and two arrows. */
+.popup {
+  position: relative;
+  display: flex;
+  height: 20px;
+  min-width: 0;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 28px 1px 9px;
+  border-radius: 5px;
+  background: linear-gradient(#fff, #ececec 45%, #dedede 50%, #f1f1f1 75%, #fff);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.48),
+    0 1px 2px rgb(0 0 0 / 0.38);
+  white-space: nowrap;
+}
+
+.popup::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  width: 19px;
+  border-radius: 0 4px 4px 0;
+  background:
+    /* Up and down arrows. */
+    conic-gradient(from 135deg at 50% 0, #000 90deg, transparent 0) 50% 11px / 6px 3px no-repeat,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 50% 4px / 6px 3px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.1) 46%, transparent 50%),
+    linear-gradient(#7fb0ee, #3378da 50%, #7cc0f6);
+  box-shadow: -1px 0 0 rgb(8 28 96 / 0.6);
+}
+
+/* Radio buttons and checkboxes. */
+.option {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.radio,
+.check {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(60% 38% at 50% 14%, #fff, rgb(255 255 255 / 0) 85%),
+    linear-gradient(#e3e3e3, #d2d2d2 45%, #fff);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.55),
+    inset 0 2px 2px rgb(0 0 0 / 0.18),
+    0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.check {
+  border-radius: 3px;
+}
+
+.on {
+  background:
+    radial-gradient(60% 38% at 50% 14%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 85%),
+    linear-gradient(#6fa6ec, #2f72d6 45%, #9bd4fb);
+  box-shadow:
+    inset 0 0 0 1px rgb(8 28 96 / 0.75),
+    inset 0 2px 2px rgb(0 20 90 / 0.25),
+    0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.radio.on::after {
+  content: "";
+  position: absolute;
+  inset: 4.5px;
+  border-radius: 50%;
+  background: #0a1030;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+/* The tick is bigger than its box, and sticks out of the top. */
+.check.on::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 4px;
+  width: 7px;
+  height: 13px;
+  border: solid #000;
+  border-width: 0 2.5px 2.5px 0;
+  rotate: 40deg;
+}
+
+.faded {
+  opacity: 0.45;
+}
+
+/* A progress bar: blue gel with ripples running along it. */
+.progress {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  background: linear-gradient(#bdbdbd, #e9e9e9 35%, #fbfbfb 60%, #e2e2e2);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.45),
+    0 1px 0 rgb(255 255 255 / 0.9);
+}
+
+.bar {
+  position: absolute;
+  inset: 1px auto 1px 1px;
+  width: calc(var(--value) * (100% - 2px));
+  background:
+    linear-gradient(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.12) 42%, transparent 50%, rgb(190 232 255 / 0.55)),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0) 0 6px, rgb(255 255 255 / 0.16) 10px, rgb(255 255 255 / 0) 14px),
+    linear-gradient(#5f9fec, #2468d2 55%, #58a6f0);
+  background-size: auto, 14px 100%, auto;
+}
+
+.filling {
+  animation:
+    fill 1400ms cubic-bezier(0.3, 0, 0.2, 1) both,
+    ripple 700ms linear infinite;
+  animation-delay: var(--delay, 300ms), 0s;
+}
+
+@keyframes fill {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes ripple {
+  to {
+    background-position: 0 0, 14px 0, 0 0;
+  }
+}
+
+/* A scroll bar down the right of a document, with both arrows at the bottom and the resize corner under them. */
+.scrollbar {
+  position: relative;
+  display: flex;
+  width: 15px;
+  flex-shrink: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-left: 1px solid #a3a3a3;
+  background: linear-gradient(90deg, #d7d7d7, #f1f1f1 30%, #fff 62%, #ececec);
+}
+
+.scroller {
+  position: absolute;
+  top: 22%;
+  right: 0;
+  left: 0;
+  height: 34%;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.85) 28%, rgb(255 255 255 / 0.15) 50%, transparent),
+    repeating-linear-gradient(rgb(255 255 255 / 0) 0 4px, rgb(255 255 255 / 0.3) 6px, rgb(255 255 255 / 0) 8px),
+    linear-gradient(90deg, #4c8fe6, #2d6fd6 55%, #79bcf6);
+  box-shadow: inset 0 0 0 1px rgb(8 28 96 / 0.62);
+}
+
+.arrow {
+  position: relative;
+  height: 15px;
+  border-top: 1px solid #a3a3a3;
+  background: linear-gradient(90deg, #dcdcdc, #fff 55%, #ececec);
+}
+
+.arrow::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 3px;
+  border: 4px solid transparent;
+  border-top: 0;
+  border-bottom: 5px solid #222;
+}
+
+.arrow.down::after {
+  rotate: 180deg;
+}
+
+.grip {
+  height: 15px;
+  border-top: 1px solid #a3a3a3;
+  background:
+    linear-gradient(135deg, transparent 0 40%, #8a8a8a 40% 46%, #fff 46% 52%, transparent 52% 60%, #8a8a8a 60% 66%, #fff 66% 72%, transparent 72% 80%, #8a8a8a 80% 86%, #fff 86% 92%, transparent 92%),
+    #f1f1f1;
+}
+
+/* A sheet: it comes down out of the title bar, and you can just see the window through it. */
+.sheet {
+  position: absolute;
+  top: 23px;
+  right: 14px;
+  left: 14px;
+  padding: 14px 16px 16px;
+  background: repeating-linear-gradient(rgb(250 250 250 / 0.93) 0 2px, rgb(238 238 238 / 0.93) 2px 4px);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.3),
+    0 10px 20px rgb(0 0 0 / 0.5),
+    inset 0 6px 6px -5px rgb(0 0 0 / 0.5);
+}
+
+.unroll {
+  transform-origin: top;
+  /* Not `both`: once it's down, nothing should be left that keeps its buttons under the player's. */
+  animation: unroll 420ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  animation-delay: 500ms;
+}
+
+@keyframes unroll {
+  from {
+    scale: 1 0;
+    opacity: 0;
+  }
+}
+
+/* An icon as a ball of gel: the app's, Nib's, or a person's with their initial. */
+.orb {
+  --base: #2d6fd8;
+  --glow: #9bd6ff;
+  --size: 64px;
+  position: relative;
+  display: grid;
+  width: var(--size);
+  height: var(--size);
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(80% 62% at 50% 104%, var(--glow), transparent 72%),
+    radial-gradient(120% 120% at 50% 20%, transparent 40%, rgb(0 0 0 / 0.32)),
+    var(--base);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.4),
+    0 calc(var(--size) / 12) calc(var(--size) / 8) rgb(0 0 0 / 0.45);
+  color: #fff;
+  font-size: calc(var(--size) * 0.5);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.45);
+}
+
+.orb::after {
+  content: "";
+  position: absolute;
+  top: 3%;
+  right: 16%;
+  left: 16%;
+  height: 46%;
+  border-radius: 50%;
+  background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.05));
+}
+
+.orb > svg {
+  width: 62%;
+  height: 62%;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.4));
+}
+
+.orb > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.orb.photo::after {
+  opacity: 0.55;
+}
+
+/* Atelier pink, for Nib. */
+.orb.nib {
+  --base: var(--color-pink);
+  --glow: #ffc4e6;
+}
+
+.orb.green {
+  --base: #3fa326;
+  --glow: #c9f78f;
+}
+
+.orb.orange {
+  --base: #e8850f;
+  --glow: #ffe08a;
+}
+
+.orb.graphite {
+  --base: #76808f;
+  --glow: #dfe7f1;
+}
+
+/* A speech bubble of gel, with its tail toward whoever said it. */
+.bubble {
+  --base: #a9cdf6;
+  --edge: #5f93cf;
+  position: relative;
+  max-width: 100%;
+  padding: 6px 12px 7px;
+  border-radius: 14px;
+  background: linear-gradient(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.1) 48%, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / 0.4)), var(--base);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+.bubble::before {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: -5px;
+  width: 11px;
+  height: 9px;
+  background: var(--base);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  clip-path: polygon(100% 0, 0 100%, 100% 78%);
+}
+
+.bubble.mine {
+  --base: #f7b9dc;
+  --edge: #cf6aa6;
+}
+
+.bubble.mine::before {
+  right: -5px;
+  left: auto;
+  scale: -1 1;
+}
+
+/* The clock reaction under a message, as a small gel pill. */
+.reaction {
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 5px;
+  border-radius: 10px;
+  background: linear-gradient(#fff, #e2e2e2 48%, #d4d4d4 52%, #f6f6f6);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.45),
+    0 1px 2px rgb(0 0 0 / 0.35);
+  font-weight: 700;
+}
+
+/* A status line along the bottom of a window. */
+.status {
+  padding: 4px 10px 5px;
+  border-top: 1px solid #a3a3a3;
+  background: var(--stripes);
+  font-size: 11px;
+  line-height: 14px;
+}
+
+/* The big name in an About box. It's in Chalet where Apple's was in Garamond. */
+.wordmark {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.3));
+}
+
+/* The Dock: a see-through pinstriped shelf, with a triangle under whatever's open. */
+.dock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  align-self: center;
+  gap: 5px;
+  box-sizing: content-box;
+  height: 50px;
+  padding: 3px 7px env(safe-area-inset-bottom);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-bottom: 0;
+  background:
+    repeating-linear-gradient(rgb(255 255 255 / 0.16) 0 1px, rgb(255 255 255 / 0) 1px 2px),
+    rgb(255 255 255 / 0.3);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+.dockItem {
+  position: relative;
+  display: grid;
+  width: 40px;
+  height: 43px;
+  place-items: start center;
+}
+
+.running::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-top: 0;
+  border-bottom: 5px solid #000;
+}
+
+.divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 2px env(safe-area-inset-bottom);
+  background: rgb(255 255 255 / 0.55);
+}
+
+.late {
+  animation: late 350ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes late {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* Still, with everything where it ends up. */
+@media (prefers-reduced-motion: reduce) {
+  .pulse,
+  .filling,
+  .unroll,
+  .late {
+    animation: none;
+  }
+}
+
+/* A list, as in the Finder: gel column heads, and the sorted one in blue. */
+.listHead {
+  display: flex;
+  height: 17px;
+  align-items: center;
+  border-bottom: 1px solid #8e8e8e;
+  background: linear-gradient(#fff, #ececec 48%, #dcdcdc 52%, #f2f2f2);
+  font-size: 11px;
+}
+
+.listHead > * {
+  height: 100%;
+  padding: 1px 8px 0;
+  border-right: 1px solid #b4b4b4;
+}
+
+.sorted {
+  background: linear-gradient(#c7e0fb, #8fbdf0 48%, #6ea6e8 52%, #b8dcfb);
+}
+
+.listRow {
+  display: flex;
+  height: 19px;
+  align-items: center;
+}
+
+.listRow > * {
+  padding: 0 8px;
+}
